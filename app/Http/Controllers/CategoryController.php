@@ -96,23 +96,10 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category)
     {
-        $message = DB::transaction(function () use ($category) {
-
-            $hasRelations = $category->orderItems()->exists();
-
-            if ($hasRelations) {
-                $category->delete();
-
-                return 'La categoría fue desactivada correctamente.';
-            } else {
-                $category->forceDelete();
-
-                return 'La categoría fue eliminada permanentemente.';
-            }
-        });
+        $category->delete();
 
         return redirect()
             ->route('categories.index')
-            ->with('success', $message);
+            ->with('success', 'Categoría eliminada correctamente');
     }
 }

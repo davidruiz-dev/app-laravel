@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import TablePagination from "@/components/TablePagination";
 import Input from "@/components/Input";
 import { CategoryForm } from "@/features/Categories/components/CategoryForm";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 interface Props {
     categories: Paginated<Category>;
@@ -21,8 +22,9 @@ interface Props {
 
 export default function Index({ categories, filters }: Props) {
     const [showModal, setShowModal] = useState(false);
-    const [showModalDelete, setShowModalDelete] = useState(false);
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+    const [deleting, setDeleting] = useState(false);
     const [search, setSearch] = useState(filters.search ?? '');
 
     useEffect(() => {
@@ -72,19 +74,21 @@ export default function Index({ categories, filters }: Props) {
 
     const handleDelete = (category: Category) => {
         setSelectedCategory(category);
-        setShowModalDelete(true);
-    }
+        setShowDeleteModal(true);
+    };
 
-    const confirmDelete = () => {
+    const deleteCategory = () => {
         if (!selectedCategory) return;
+
         router.delete(`/categories/${selectedCategory.id}`, {
+            onStart: () => setDeleting(true),
+            onFinish: () => setDeleting(false),
             onSuccess: () => {
-                setShowModalDelete(false);
+                setShowDeleteModal(false);
                 setSelectedCategory(null);
-            }
-        }
-        )
-    }
+            },
+        });
+    };
 
     return (
         <Layout title="Categorías">
@@ -161,7 +165,7 @@ export default function Index({ categories, filters }: Props) {
                                         {formatDateTime(category.created_at)}
                                     </TableCell>
 
-                                   
+
 
                                     {/* Acciones */}
                                     <TableCell>
@@ -175,13 +179,13 @@ export default function Index({ categories, filters }: Props) {
                                                 <span className="hidden md:inline">Editar</span>
                                             </Button>
                                             <Button
-                                                    variant="danger"
-                                                    size="sm"
-                                                    onClick={() => handleDelete(category)}
-                                                >
-                                                    <Trash className="size-4" />
-                                                    <span className="hidden md:inline">Eliminar</span>
-                                                </Button>
+                                                variant="danger"
+                                                size="sm"
+                                                onClick={() => handleDelete(category)}
+                                            >
+                                                <Trash className="size-4" />
+                                                <span className="hidden md:inline">Eliminar</span>
+                                            </Button>
                                         </div>
                                     </TableCell>
                                 </TableRow>
@@ -189,28 +193,27 @@ export default function Index({ categories, filters }: Props) {
                         )}
                     </TableBody>
                 </Table>
+
+                <ConfirmDialog
+                    show={showDeleteModal}
+                    title="Eliminar categoría"
+                    message={`¿Estás seguro de que deseas mover la categoría "${selectedCategory?.name ?? ''}" a la papelera? Podrás restaurarla posteriormente.`}
+                    confirmText="Mover a papelera"
+                    loading={deleting}
+                    onClose={() => {
+                        if (!deleting) {
+                            setShowDeleteModal(false);
+                            setSelectedCategory(null);
+                        }
+                    }}
+                    onConfirm={deleteCategory}
+                />
+
                 <TablePagination
                     paginator={categories}
                     filters={filters}
                     onPerPageChange={handlePerPage}
                 />
-
-                <Modal
-                    show={showModalDelete}
-                    onClose={() => setShowModalDelete(false)}
-                    title={'Eliminar categoría'}
-                >
-                    <div className="space-y-3">
-                        <p>Esta categoría se eliminará permanentemente. ¿Deseas continuar?</p>
-                        <div className="flex justify-end gap-3 mt-5">
-                            <Button variant="outline" onClick={() => setShowModalDelete(false)}>
-                                Cancelar
-                            </Button>
-                            <Button variant="danger" onClick={confirmDelete}>Confirmar</Button>
-                        </div>
-                    </div>
-
-                </Modal>
             </div>
         </Layout>
     )

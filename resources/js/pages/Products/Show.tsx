@@ -1,12 +1,12 @@
 import Button from "@/components/Button";
-import { Order, OrderItem } from "@/features/Orders/types/order.types";
+import { Order } from "@/features/Orders/types/order.types";
 import { Product, ProductVariant } from "@/features/Products/types/product.type";
 import Layout from "@/layouts/Layout";
 import { formatCurrency } from "@/utils/currency.util";
 import { formatDate } from "@/utils/date";
 import { Link, router } from "@inertiajs/react";
 import { Pencil, Trash } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 function StatCard({
     label,
@@ -21,8 +21,8 @@ function StatCard({
         <div className="rounded-xl border border-border bg-surface p-5 shadow-sm transition hover:shadow-md">
             <div className="flex items-center justify-between">
                 <div>
-                    <p className="text-sm font-medium text-gray-500">{label}</p>
-                    <p className="mt-2 text-2xl font-bold text-gray-900">
+                    <p className="text-sm font-medium text-muted">{label}</p>
+                    <p className="mt-2 text-2xl font-bold">
                         {value}
                     </p>
                 </div>
@@ -33,7 +33,7 @@ function StatCard({
         </div>
     );
 }
-interface VariantCardProps extends React.ComponentProps<"div">{
+interface VariantCardProps extends React.ComponentProps<"div"> {
     variant: ProductVariant,
     active?: boolean,
 }
@@ -77,8 +77,8 @@ export function VariantCard({ variant, active, ...props }: VariantCardProps) {
                 </span> */}
             </div>
             <div className="flex items-center justify-between border-t border-border pt-3">
-                <span className="text-xs text-gray-500">Precio</span>
-                <span className="text-base font-semibold text-gray-900">
+                <span className="text-xs text-muted">Precio</span>
+                <span className="text-base font-semibold ">
                     {formatCurrency(Number(variant.price))}
                 </span>
             </div>
@@ -227,301 +227,285 @@ export default function Show({ product, orders, stats }: Props) {
     return (
         <Layout title={product.name}>
 
-            <div className="">
-                {/* Breadcrumb */}
-                <nav className="mb-6 flex items-center gap-2 text-sm text-muted">
-                    <Link
-
-                        className="hover:text-indigo-600"
-                    >
-                        Productos
-                    </Link>
-                    <span>/</span>
-                    <span className="font-medium ">
+            {/* Header */}
+            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3">
+                    <h1 className="text-2xl font-bold first-letter:uppercase">
                         {product.name}
+                    </h1>
+                    <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${product.is_active
+                            ? 'bg-green-100 text-green-800 ring-green-600/20'
+                            : 'bg-gray-100 ring-gray-600/20'
+                            }`}
+                    >
+                        {product.is_active ? 'Activo' : 'Inactivo'}
                     </span>
-                </nav>
-
-                {/* Header */}
-                <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-3">
-                        <h1 className="text-2xl font-bold ">
-                            {product.name}
-                        </h1>
-                        <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${product.is_active
-                                    ? 'bg-green-100 text-green-800 ring-green-600/20'
-                                    : 'bg-gray-100 ring-gray-600/20'
-                                }`}
-                        >
-                            {product.is_active ? 'Activo' : 'Inactivo'}
+                    {product.is_customizable && (
+                        <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-600/20">
+                            Personalizable
                         </span>
-                        {product.is_customizable && (
-                            <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-600/20">
-                                Personalizable
-                            </span>
-                        )}
-                    </div>
-                    <div className="flex gap-2">
-                        <Link
-                            href={`/products/${product.id}/edit`}
-                        >
+                    )}
+                </div>
+                <div className="flex gap-2">
+                    <Link
+                        href={`/products/${product.id}/edit`}
+                    >
 
-                            <Button>
-                                <Pencil size={17} /> Editar
-                            </Button>
-                        </Link>
-                        <Button
-                            variant="danger"
-                            onClick={handleDelete}
-                        >
-                            <Trash size={17} />
-                            Eliminar
+                        <Button>
+                            <Pencil size={17} /> Editar
                         </Button>
-                    </div>
+                    </Link>
+                    <Button
+                        variant="danger"
+                        onClick={handleDelete}
+                    >
+                        <Trash size={17} />
+                        Eliminar
+                    </Button>
                 </div>
+            </div>
 
-                {/* Stats */}
-                <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <StatCard
-                        label="Pedidos totales"
-                        value={stats.total_orders}
-                        icon={
-                            <svg
-                                className="h-5 w-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                strokeWidth={2}
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-                                />
-                            </svg>
-                        }
-                    />
-                    <StatCard
-                        label="Unidades vendidas"
-                        value={stats.total_sold}
-                        icon={
-                            <svg
-                                className="h-5 w-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                strokeWidth={2}
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-                                />
-                            </svg>
-                        }
-                    />
-                    <StatCard
-                        label="Ingresos generados"
-                        value={formatCurrency(stats.total_revenue)}
-                        icon={
-                            <svg
-                                className="h-5 w-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                strokeWidth={2}
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                                />
-                            </svg>
-                        }
-                    />
-                    <StatCard
-                        label="Variantes"
-                        value={stats.active_variants}
-                        icon={
-                            <svg
-                                className="h-5 w-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                strokeWidth={2}
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
-                                />
-                            </svg>
-                        }
-                    />
-                </div>
+            {/* Stats */}
+            <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <StatCard
+                    label="Pedidos totales"
+                    value={stats.total_orders}
+                    icon={
+                        <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                            />
+                        </svg>
+                    }
+                />
+                <StatCard
+                    label="Unidades vendidas"
+                    value={stats.total_sold}
+                    icon={
+                        <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                            />
+                        </svg>
+                    }
+                />
+                <StatCard
+                    label="Ingresos generados"
+                    value={formatCurrency(stats.total_revenue)}
+                    icon={
+                        <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
+                        </svg>
+                    }
+                />
+                <StatCard
+                    label="Variantes"
+                    value={stats.active_variants}
+                    icon={
+                        <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
+                            />
+                        </svg>
+                    }
+                />
+            </div>
 
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                    {/* Columna izquierda: info del producto */}
-                    <div className="lg:col-span-1">
-                        <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
-                            {product.image_url ? (
-                                <img
-                                    src={product.image_url}
-                                    alt={product.name}
-                                    className="aspect-square w-full object-cover"
-                                />
-                            ) : (
-                                <div className="flex aspect-square w-full items-center justify-center bg-background">
-                                    <svg
-                                        className="h-16 w-16 text-muted"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                        strokeWidth={1.5}
-                                    >
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                                        />
-                                    </svg>
-                                </div>
-                            )}
-                            <div className="p-5">
-                                <dl className="space-y-4">
-                                    
-
-
-                                    <div>
-                                        <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
-                                            Categoría
-                                        </dt>
-                                        <dd className="mt-1 text-sm ">
-                                            {product.category?.name ?? (
-                                                <span className="italic text-gray-400">
-                                                    Sin categoría
-                                                </span>
-                                            )}
-                                        </dd>
-                                    </div>
-                                    <div>
-                                        <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
-                                            Descripción
-                                        </dt>
-                                        <dd className="mt-1 whitespace-pre-line text-sm ">
-                                            {product.description ?? (
-                                                <span className="italic text-gray-400">
-                                                    Sin descripción
-                                                </span>
-                                            )}
-                                        </dd>
-                                    </div>
-
-                                </dl>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                {/* Columna izquierda: info del producto */}
+                <div className="lg:col-span-1">
+                    <div className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+                        {product.image_url ? (
+                            <img
+                                src={product.image_url}
+                                alt={product.name}
+                                className="aspect-square w-full object-cover"
+                            />
+                        ) : (
+                            <div className="flex aspect-square w-full items-center justify-center bg-background">
+                                <svg
+                                    className="h-16 w-16 text-muted"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    strokeWidth={1.5}
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                                    />
+                                </svg>
                             </div>
+                        )}
+                        <div className="p-5">
+                            <dl className="space-y-4">
+
+
+
+                                <div>
+                                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+                                        Categoría
+                                    </dt>
+                                    <dd className="mt-1 text-sm ">
+                                        {product.category?.name ?? (
+                                            <span className="italic text-gray-400">
+                                                Sin categoría
+                                            </span>
+                                        )}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+                                        Descripción
+                                    </dt>
+                                    <dd className="mt-1 whitespace-pre-line text-sm ">
+                                        {product.description ?? (
+                                            <span className="italic text-gray-400">
+                                                Sin descripción
+                                            </span>
+                                        )}
+                                    </dd>
+                                </div>
+
+                            </dl>
                         </div>
                     </div>
+                </div>
 
-                    {/* Columna derecha: tabs variantes / pedidos */}
-                    <div className="lg:col-span-2">
-                        <div className="rounded-xl border border-border bg-surface shadow-sm">
-                            {/* Tabs */}
-                            <div className="border-b border-border">
-                                <nav className="flex gap-1 px-4">
-                                    <button
-                                        onClick={() => setActiveTab('variants')}
-                                        className={`border-b-2 px-4 py-3 text-sm font-medium transition ${activeTab === 'variants'
-                                                ? 'border-indigo-600 text-indigo-600'
-                                                : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
-                                            }`}
-                                    >
-                                        Variantes ({product.variants.length})
-                                    </button>
-                                    <button
-                                        onClick={() => setActiveTab('orders')}
-                                        className={`border-b-2 px-4 py-3 text-sm font-medium transition ${activeTab === 'orders'
-                                                ? 'border-indigo-600 text-indigo-600'
-                                                : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
-                                            }`}
-                                    >
-                                        Pedidos ({orders.length})
-                                    </button>
-                                </nav>
-                            </div>
+                {/* Columna derecha: tabs variantes / pedidos */}
+                <div className="lg:col-span-2">
+                    <div className="rounded-xl border border-border bg-surface shadow-sm">
+                        {/* Tabs */}
+                        <div className="border-b border-border">
+                            <nav className="flex gap-1 px-4">
+                                <button
+                                    onClick={() => setActiveTab('variants')}
+                                    className={`border-b-2 px-4 py-3 text-sm font-medium transition ${activeTab === 'variants'
+                                        ? 'border-indigo-600 text-indigo-600'
+                                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
+                                        }`}
+                                >
+                                    Variantes ({product.variants.length})
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('orders')}
+                                    className={`border-b-2 px-4 py-3 text-sm font-medium transition ${activeTab === 'orders'
+                                        ? 'border-indigo-600 text-indigo-600'
+                                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
+                                        }`}
+                                >
+                                    Pedidos ({orders.length})
+                                </button>
+                            </nav>
+                        </div>
 
-                            {/* Contenido tabs */}
-                            <div className="p-5">
-                                {activeTab === 'variants' && (
-                                    <>
-                                        {product.variants.length === 0 ? (
-                                            <div className="py-12 text-center">
-                                                <p className="text-sm text-gray-500">
-                                                    Este producto no tiene
-                                                    variantes registradas.
-                                                </p>
-                                            </div>
-                                        ) : (
-                                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                                {product.variants.map((v) => (
-                                                    <VariantCard
-                                                        key={v.id}
-                                                        variant={v}
-                                                    />
-                                                ))}
-                                            </div>
-                                        )}
-                                    </>
-                                )}
+                        {/* Contenido tabs */}
+                        <div className="p-5">
+                            {activeTab === 'variants' && (
+                                <>
+                                    {product.variants.length === 0 ? (
+                                        <div className="py-12 text-center">
+                                            <p className="text-sm text-gray-500">
+                                                Este producto no tiene
+                                                variantes registradas.
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                            {product.variants.map((v) => (
+                                                <VariantCard
+                                                    key={v.id}
+                                                    variant={v}
+                                                />
+                                            ))}
+                                        </div>
+                                    )}
+                                </>
+                            )}
 
-                                {activeTab === 'orders' && (
-                                    <>
-                                        {orders.length === 0 ? (
-                                            <div className="py-12 text-center">
-                                                <p className="text-sm text-gray-500">
-                                                    Este producto aún no tiene
-                                                    pedidos registrados.
-                                                </p>
-                                            </div>
-                                        ) : (
-                                            <div className="overflow-x-auto">
-                                                <table className="w-full">
-                                                    <thead>
-                                                        <tr className="border-b border-border text-left text-xs font-semibold uppercase tracking-wide text-muted">
-                                                            <th className="px-4 py-2">
-                                                                Pedido
-                                                            </th>
-                                                            <th className="px-4 py-2">
-                                                                Cliente
-                                                            </th>
-                                                            <th className="px-4 py-2">
-                                                                Estado
-                                                            </th>
-                                                            <th className="px-4 py-2">
-                                                                Fecha
-                                                            </th>
-                                                            <th className="px-4 py-2 text-right">
-                                                                Subtotal
-                                                            </th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        {orders.map((order) => (
-                                                            <OrderRow
-                                                                key={order.id}
-                                                                order={order}
-                                                                productId={
-                                                                    product.id
-                                                                }
-                                                            />
-                                                        ))}
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        )}
-                                    </>
-                                )}
-                            </div>
+                            {activeTab === 'orders' && (
+                                <>
+                                    {orders.length === 0 ? (
+                                        <div className="py-12 text-center">
+                                            <p className="text-sm text-gray-500">
+                                                Este producto aún no tiene
+                                                pedidos registrados.
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full">
+                                                <thead>
+                                                    <tr className="border-b border-border text-left text-xs font-semibold uppercase tracking-wide text-muted">
+                                                        <th className="px-4 py-2">
+                                                            Pedido
+                                                        </th>
+                                                        <th className="px-4 py-2">
+                                                            Cliente
+                                                        </th>
+                                                        <th className="px-4 py-2">
+                                                            Estado
+                                                        </th>
+                                                        <th className="px-4 py-2">
+                                                            Fecha
+                                                        </th>
+                                                        <th className="px-4 py-2 text-right">
+                                                            Subtotal
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {orders.map((order) => (
+                                                        <OrderRow
+                                                            key={order.id}
+                                                            order={order}
+                                                            productId={
+                                                                product.id
+                                                            }
+                                                        />
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    )}
+                                </>
+                            )}
                         </div>
                     </div>
                 </div>

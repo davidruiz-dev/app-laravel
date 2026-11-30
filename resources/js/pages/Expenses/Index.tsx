@@ -1,5 +1,5 @@
 import Button from "@/components/Button";
-import { Card, CardContent, } from "@/components/Card";
+import { Card, CardContent, CardFooter, } from "@/components/Card";
 import Modal from "@/components/Modal";
 import ExpenseForm from "@/features/Expenses/components/ExpenseForm";
 import { Expense } from "@/features/Expenses/types/expense.types"
@@ -13,6 +13,7 @@ import ExpenseFilters from "@/features/Expenses/components/ExpenseFilters";
 import { router } from "@inertiajs/react"
 import TablePagination from "@/components/TablePagination";
 import { DateRange } from "@/components/DateRange";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 interface Props {
     expenses: Paginated<Expense>;
@@ -29,6 +30,8 @@ export default function Index({ expenses, totalExpenses, filters }: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
     const [type, setType] = useState(filters.type ?? '');
     const [dateRange, setDateRange] = useState<DateRange | null>(null);
+    const [selectedExpense, setSelectedExpense] = useState<Expense | null>(null);
+    const [deleting, setDeleting] = useState(false);
 
     const firstRender = useRef(true);
 
@@ -69,30 +72,31 @@ export default function Index({ expenses, totalExpenses, filters }: Props) {
     };
 
     const [showOpenModal, setShowOpenModal] = useState<boolean>(false);
-    const [expenseSelected, setExpenseSelected] = useState<Expense | null>(null);
 
     const handleShowModal = () => {
         setShowOpenModal(true);
-        setExpenseSelected(null);
+        setSelectedExpense(null);
     }
 
     const handleCloseModal = () => {
         setShowOpenModal(false);
-        setExpenseSelected(null);
+        setSelectedExpense(null);
     }
 
     const handleEdit = (expense: Expense) => {
         setShowOpenModal(true);
-        setExpenseSelected(expense);
+        setSelectedExpense(expense);
     }
 
-    const handleDelete = (id: number) => {
-        if (window.confirm('¿Deseas eliminar este registro?')) {
-            router.delete(`/expenses/${id}`);
-        } else {
-            return;
-        }
-    }
+    const deleteOrder = () => {
+        if (!selectedExpense) return;
+
+        router.delete(`/expenses/${selectedExpense.id}`, {
+            onStart: () => setDeleting(true),
+            onFinish: () => setDeleting(false),
+            onSuccess: () => setSelectedExpense(null),
+        });
+    };
 
     const handlePerPage = (perPage: number) => {
         router.get(
@@ -157,22 +161,43 @@ export default function Index({ expenses, totalExpenses, filters }: Props) {
                                             <span className="px-2.5 py-1 rounded-2xl bg-background text-sm border border-border">
                                                 <span>{e.type}</span>
                                             </span>
-                                            <div className="space-x-2">
-                                                <Button variant="secondary" size="sm" onClick={() => handleEdit(e)}>
-                                                    <Pencil size={14} />
-                                                </Button>
-                                                <Button variant="secondary" size="sm" onClick={() => handleDelete(e.id)}>
-                                                    <Trash size={14} />
-                                                </Button>
-                                            </div>
+
                                         </div>
+
+
                                     </CardContent>
+                                    <CardFooter>
+                                        <div className="flex items-center gap-2">
+                                            <Button variant="outline" size="sm" onClick={() => handleEdit(e)}>
+                                                <Pencil size={14} className="size-4" />
+                                                <span className="hidden md:inline">Editar</span>
+                                            </Button>
+                                            <Button variant="danger" size="sm" onClick={() => setSelectedExpense(e)}>
+                                                <Trash size={14} className="size-4" />
+                                                <span className="hidden md:inline">Eliminar</span>
+                                            </Button>
+                                        </div>
+                                    </CardFooter>
                                 </Card>
                             ))}
                         </div>
                     )}
 
                 </div>
+
+                <ConfirmDialog
+                    show={!!selectedExpense}
+                    title="Eliminar registro"
+                    message={`¿Estás seguro de que deseas mover a la papelera? Podrás restaurarlo posteriormente.`}
+                    confirmText="Mover a papelera"
+                    loading={deleting}
+                    onClose={() => {
+                        if (!deleting) {
+                            setSelectedExpense(null);
+                        }
+                    }}
+                    onConfirm={deleteOrder}
+                />
 
                 <TablePagination
                     paginator={expenses}
@@ -183,9 +208,9 @@ export default function Index({ expenses, totalExpenses, filters }: Props) {
                 <Modal
                     show={showOpenModal}
                     onClose={handleCloseModal}
-                    title={expenseSelected ? 'Editar' : 'Registrar'}
+                    title={selectedExpense ? 'Editar' : 'Registrar'}
                 >
-                    <ExpenseForm expense={expenseSelected} onClose={handleCloseModal} />
+                    <ExpenseForm expense={selectedExpense} onClose={handleCloseModal} />
                 </Modal>
             </div>
         </Layout>

@@ -1,6 +1,6 @@
 import Button from '@/components/Button'
 import Layout from '@/layouts/Layout'
-import { Ban, Check, Clock, LoaderCircle, PlusIcon, Timer, Truck } from 'lucide-react'
+import { Ban, Check, Clock, LoaderCircle, PlusIcon, Timer, Trash, Truck } from 'lucide-react'
 import { Link, router } from '@inertiajs/react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/Table'
 import { formatDate, formatDateTime } from '@/utils/date'
@@ -14,6 +14,7 @@ import { DateRange } from '@/components/DateRange'
 import { OrderStatusBadge } from '@/features/Orders/components/OrderStatusBadge'
 import { formatCurrency } from '@/utils/currency.util'
 import Badge from '@/components/Badge'
+import ConfirmDialog from '@/components/ConfirmDialog'
 
 interface Props {
   orders: Paginated<Order>;
@@ -31,6 +32,9 @@ export default function Index({ orders, overview, filters }: Props) {
   const [search, setSearch] = useState(filters.search ?? '');
   const [status, setStatus] = useState<OrderStatus | ''>(filters.status ?? '');
   const [dateRange, setDateRange] = useState<{ startDate: string; endDate: string } | null>(null);
+
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const firstRender = useRef(true);
   useEffect(() => {
@@ -99,6 +103,16 @@ export default function Index({ orders, overview, filters }: Props) {
     );
     return totalCents > 0 && paidCents >= totalCents;
   }
+
+  const deleteOrder = () => {
+    if (!selectedOrder) return;
+
+    router.delete(`/orders/${selectedOrder.id}`, {
+      onStart: () => setDeleting(true),
+      onFinish: () => setDeleting(false),
+      onSuccess: () => setSelectedOrder(null),
+    });
+  };
 
   return (
     <Layout title='Pedidos'>
@@ -179,15 +193,39 @@ export default function Index({ orders, overview, filters }: Props) {
                     {isPaid(order) ? <Badge variant='success'>Pagado</Badge> : formatCurrency(pending(order))}
                   </TableCell>
                   <TableCell>
-                    <Link href={`/orders/${order.id}`}>
-                      <Button variant='outline'>Ver detalles</Button>
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <Link href={`/orders/${order.id}`}>
+                        <Button variant='outline' size="sm">Ver detalles</Button>
+                      </Link>
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        onClick={() => setSelectedOrder(order)}
+                      >
+                        <Trash className="size-4" />
+                        <span className="hidden md:inline">Eliminar</span>
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               )))}
 
           </TableBody>
         </Table>
+
+        <ConfirmDialog
+          show={!!selectedOrder}
+          title="Eliminar pedido"
+          message={`¿Estás seguro de que deseas mover el pedido #${selectedOrder?.id ?? ''} a la papelera? Podrás restaurarlo posteriormente.`}
+          confirmText="Mover a papelera"
+          loading={deleting}
+          onClose={() => {
+            if (!deleting) {
+              setSelectedOrder(null);
+            }
+          }}
+          onConfirm={deleteOrder}
+        />
 
         <TablePagination
           paginator={orders}

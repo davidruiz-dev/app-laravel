@@ -119,23 +119,7 @@ class CustomerController extends Controller
      */
     public function destroy(Customer $customer)
     {
-        $message = DB::transaction(function () use ($customer) {
-
-            $hasRelations = $customer->orders()->exists();
-
-            if ($hasRelations) {
-                $customer->delete();
-
-                return 'El cliente fue desactivado correctamente.';
-            } else {
-                $customer->forceDelete();
-
-                return 'El cliente fue eliminado permanentemente.';
-            }
-        });
-
-        return redirect()
-            ->route('customers.index')
-            ->with('success', $message);
+        $customer->delete();
+        return back()->with('success', 'Cliente eliminado correctamente.');
     }
 }

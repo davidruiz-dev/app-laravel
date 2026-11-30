@@ -2,24 +2,21 @@ import { Card, CardContent, CardFooter } from '@/components/Card'
 import { formatCurrency } from '@/utils/currency.util'
 import { Product } from '../types/product.type'
 import Badge from '@/components/Badge';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import Button from '@/components/Button';
 import { Eye, PencilIcon, Trash } from 'lucide-react';
+import { useState } from 'react';
+import ConfirmDialog from '@/components/ConfirmDialog';
 
 interface Props {
     product: Product;
 }
 
 export default function ProductCard({ product }: Props) {
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+
     const getPriceLabel = (product: Product) => {
-
-        if (product.base_price && !product.is_customizable) {
-            return <div className='flex flex-col'>
-                <span className='font-semibold'>{formatCurrency(Number(product.base_price))}</span>
-                <span className='text-sm text-muted'>Precio fijo</span>
-            </div>;
-        }
-
         if (product.variants.length !== 0) {
             const prices = product.variants
                 ?.map(v => Number(v.price))
@@ -38,14 +35,21 @@ export default function ProductCard({ product }: Props) {
             </div>
         }
 
-        if (product.base_price && product.is_customizable) {
-            return <div className='flex flex-col'>
-                <span className='font-semibold'>{formatCurrency(Number(product.base_price))}</span>
-                <span className='text-sm text-muted'>Precio base sujeto a cotización</span>
-            </div>
-        }
-
         return 'Precio no definido';
+    };
+
+    const handleCloseDelete = () => {
+        if (deleting) return;
+
+        setShowDeleteModal(false);
+    };
+
+    const deleteProduct = () => {
+        router.delete(`/products/${product.id}`, {
+            onStart: () => setDeleting(true),
+            onFinish: () => setDeleting(false),
+            onSuccess: () => setShowDeleteModal(false),
+        });
     };
 
     return (
@@ -112,14 +116,24 @@ export default function ProductCard({ product }: Props) {
                     </Link>
 
                     <Button
-                            variant="danger"
-                            size="sm"
-                        >
-                            <Trash className="size-4" />
-                            <span className="hidden md:inline">Eliminar</span>
-                        </Button>
+                        onClick={() => setShowDeleteModal(true)}
+                        variant="danger"
+                        size="sm"
+                    >
+                        <Trash className="size-4" />
+                        <span className="hidden md:inline">Eliminar</span>
+                    </Button>
 
                 </div>
+                <ConfirmDialog
+                    show={showDeleteModal}
+                    title="Eliminar producto"
+                    message="El producto dejará de aparecer en tu catálogo. Puedes restaurarlo posteriormente."
+                    confirmText="Mover a papelera"
+                    loading={deleting}
+                    onClose={handleCloseDelete}
+                    onConfirm={deleteProduct}
+                />
             </CardFooter>
         </Card>
     )

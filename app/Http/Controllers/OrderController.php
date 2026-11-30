@@ -217,6 +217,7 @@ class OrderController extends Controller
 
         $products = Product::query()
             ->with(['category', 'variants'])
+            ->where('is_active', true)
             ->when($searchProduct !== '', function ($query) use ($searchProduct) {
                 $query->where('name', 'like', "%{$searchProduct}%");
             })
@@ -486,6 +487,7 @@ class OrderController extends Controller
 
         $products = Product::query()
             ->with(['category', 'variants'])
+            ->where('is_active', true)
             ->when($searchProduct !== '', function ($query) use ($searchProduct) {
                 $query->where('name', 'like', "%{$searchProduct}%");
             })
@@ -723,9 +725,11 @@ class OrderController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
-    {
+    public function destroy(Order $order)
+    {   
         //
+        $order->delete();
+        return back()->with('success', 'Pedido eliminado correctamente.');
     }
 
     public function createPayment(Request $request)

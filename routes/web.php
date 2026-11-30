@@ -9,6 +9,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\TrashController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -57,6 +58,9 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('expenses', ExpenseController::class);
     Route::resource('products', ProductController::class);
+    Route::get('/trash', [TrashController::class, 'index'])->name('trash.index');
+    Route::patch('/trash/{type}/{id}/restore', [TrashController::class,'restore'])->name('trash.restore');
+
     Route::resource('reports', ReportController::class);
 
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');

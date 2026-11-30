@@ -13,6 +13,7 @@ import { formatPhone } from "@/utils/phone.util";
 import Input from "@/components/Input";
 import TablePagination from "@/components/TablePagination";
 import PhoneNumber from "@/features/customers/components/PhoneNumber";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 interface Props {
   customers: Paginated<Customer>;
@@ -27,7 +28,8 @@ export default function Index({ customers, filters }: Props) {
   const [showModalForm, setShowModalForm] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [search, setSearch] = useState(filters.search ?? '');
-  const [showModalDelete, setShowModalDelete] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // Búsqueda debounced, preservando el resto de filtros
   useEffect(() => {
@@ -60,11 +62,6 @@ export default function Index({ customers, filters }: Props) {
     );
   };
 
-  const destroy = (id: number) => {
-    if (!confirm('¿Eliminar este cliente?')) return;
-    router.delete(`/customers/${id}`);
-  };
-
   const handleCreate = () => {
     setShowModalForm(true);
     setSelectedCustomer(null);
@@ -85,6 +82,30 @@ export default function Index({ customers, filters }: Props) {
     setSelectedCustomer(null);
   };
 
+  const handleDelete = (customer: Customer) => {
+    setSelectedCustomer(customer);
+    setShowDeleteModal(true);
+  };
+
+  const handleCloseDelete = () => {
+    if (deleting) return;
+
+    setShowDeleteModal(false);
+    setSelectedCustomer(null);
+  };
+
+  const deleteCustomer = () => {
+    if (!selectedCustomer) return;
+
+    router.delete(`/customers/${selectedCustomer.id}`, {
+      onStart: () => setDeleting(true),
+      onFinish: () => setDeleting(false),
+      onSuccess: () => {
+        setShowDeleteModal(false);
+        setSelectedCustomer(null);
+      },
+    });
+  };
 
   return (
     <Layout title="Clientes">
@@ -166,6 +187,15 @@ export default function Index({ customers, filters }: Props) {
                         <span className="hidden md:inline">Editar</span>
                       </Button>
 
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        onClick={() => handleDelete(customer)}
+                      >
+                        <Trash className="size-4" />
+                        <span className="hidden md:inline">Eliminar</span>
+                      </Button>
+
                     </div>
                   </TableCell>
                 </TableRow>
@@ -174,12 +204,21 @@ export default function Index({ customers, filters }: Props) {
           </TableBody>
         </Table>
 
+        <ConfirmDialog
+          show={showDeleteModal}
+          title="Eliminar cliente"
+          message={`¿Estás seguro de que deseas mover a ${selectedCustomer?.full_name ?? ''} a la papelera? Podrás restaurarlo posteriormente.`}
+          confirmText="Mover a papelera"
+          loading={deleting}
+          onClose={handleCloseDelete}
+          onConfirm={deleteCustomer}
+        />
+
         <TablePagination
           paginator={customers}
           filters={filters}
           onPerPageChange={handlePerPage}
         />
-
 
         <Modal
           show={showModal}

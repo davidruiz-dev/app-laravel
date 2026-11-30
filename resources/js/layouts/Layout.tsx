@@ -5,13 +5,16 @@ import {
     BoxIcon,
     Calendar,
     ChartBar,
+    ChevronDown,
     Cupcake,
     Kanban,
     LayoutDashboard,
     LogOut,
     Menu,
     PlusIcon,
+    Settings,
     TagIcon,
+    Trash2,
     User2Icon,
     Users2Icon,
     Wallet,
@@ -36,7 +39,6 @@ const items = [
     { url: "/categories", title: "Categorías", icon: <TagIcon className="size-5" /> },
     { url: "/expenses", title: "Gastos", icon: <Wallet className="size-5" /> },
     { url: "/reports", title: "Reportes", icon: <ChartBar className="size-5" /> },
-    { url: "/profile", title: "Perfil", icon: <User2Icon className="size-5" /> },
 ];
 
 export default function Layout({ children, title }: Props) {
@@ -60,10 +62,11 @@ export default function Layout({ children, title }: Props) {
     };
 
     const closeMenu = () => setMenuOpen(false);
+    const [settingsOpen, setSettingsOpen] = useState(false);
 
     return (
         <div className="min-h-screen bg-background">
-            <Head title={title}/>
+            <Head title={title} />
             <FlashMessage />
             {/* Barra superior: solo móvil */}
             <header className="md:hidden fixed top-0 inset-x-0 z-40 h-16
@@ -145,6 +148,54 @@ export default function Layout({ children, title }: Props) {
                             {item.title}
                         </Link>
                     ))}
+
+                    {/* Dropdown: Configuración */}
+                    <div className="mt-1">
+
+                        <button
+                            onClick={() => setSettingsOpen(!settingsOpen)}
+                            className={`w-full flex items-center justify-between gap-2.5
+            rounded-md px-2.5 py-3 hover:bg-background text-sm`}
+                        >
+                            <span className="flex items-center gap-2.5">
+                                <Settings className="size-5" />
+                                Configuración
+                            </span>
+
+                            <ChevronDown
+                                className={`size-4 transition-transform duration-200
+                ${settingsOpen ? "rotate-180" : ""}`}
+                            />
+                        </button>
+
+                        {settingsOpen && (
+                            <div className="ml-4 pl-3 border-l border-border">
+
+                                <Link
+                                    href="/profile"
+                                    onClick={closeMenu}
+                                    className={`flex items-center gap-2.5 rounded-md
+                    px-2.5 py-3 hover:bg-background text-sm
+                    ${isActive("/profile") ? "bg-background" : ""}`}
+                                >
+                                    <User2Icon className="size-4" />
+                                    Perfil
+                                </Link>
+
+                                <Link
+                                    href="/trash"
+                                    onClick={closeMenu}
+                                    className={`flex items-center gap-2.5 rounded-md
+                    px-2.5 py-3 hover:bg-background text-sm
+                    ${isActive("/trash") ? "bg-background" : ""}`}
+                                >
+                                    <Trash2 className="size-4" />
+                                    Papelera
+                                </Link>
+
+                            </div>
+                        )}
+                    </div>
                 </nav>
 
                 <ThemeToggle />
