@@ -6,6 +6,8 @@ import { router } from '@inertiajs/react'
 import TopCategoriesChart, { TopCategory } from "@/features/Dashboard/components/TopCategories";
 import { Card, CardContent, CardHeader } from "@/components/Card";
 import TopCustomersChart, { TopCustomer } from "@/features/Dashboard/components/TopCustomersChart";
+import TopProductsPieChart, { TopProduct } from "@/features/Dashboard/components/TopProductsPieChart";
+import PendingPaymentsTable, { PendingCustomer } from "@/features/Dashboard/components/PendingPayments";
 
 interface Props {
   stats: {
@@ -21,8 +23,10 @@ interface Props {
   chartDays: number;
   topCategories: TopCategory[];
   topCustomers: TopCustomer[];
+  topProducts: TopProduct[];
+  pendingCustomers: PendingCustomer[]
 }
-export default function Dashboard({ stats, revenueChart, chartDays, topCategories, topCustomers }: Props) {
+export default function Dashboard({ stats, revenueChart, chartDays, topCategories, topCustomers, topProducts, pendingCustomers }: Props) {
   const money = new Intl.NumberFormat("es-PE", {
     style: "currency",
     currency: "PEN",
@@ -126,12 +130,6 @@ export default function Dashboard({ stats, revenueChart, chartDays, topCategorie
             <CardHeader>
               <h2 className="text-lg font-semibold">Ingresos</h2>
               <p className="text-sm text-muted">Últimos {chartDays} días</p>
-              {/* <p className="mt-3 text-2xl font-semibold">
-              {new Intl.NumberFormat("es-PE", {
-                style: "currency",
-                currency: "PEN",
-              }).format(total)}
-            </p> */}
             </CardHeader>
             <CardContent>
               <RevenueChart data={revenueChart} />
@@ -139,13 +137,39 @@ export default function Dashboard({ stats, revenueChart, chartDays, topCategorie
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <TopCategoriesChart categories={topCategories} days={chartDays} />
-          <TopCustomersChart
-            customers={topCustomers}
-            days={chartDays}
-          />
+        <div className="columns-1 lg:columns-2 gap-4 space-y-4">
+          <div className="break-inside-avoid">
+            <TopCustomersChart
+              customers={topCustomers}
+              days={chartDays}
+            />
+          </div>
+
+          <div className="break-inside-avoid">
+            <PendingPaymentsTable
+              customers={pendingCustomers}
+              onSelectCustomer={(customer) => {
+                console.log(customer.id);
+              }}
+            />
+          </div>
+
+          <div className="break-inside-avoid">
+            <TopCategoriesChart
+              categories={topCategories}
+              days={chartDays}
+            />
+          </div>
+
+          <div className="break-inside-avoid">
+            <TopProductsPieChart
+              products={topProducts}
+              days={chartDays}
+            />
+          </div>
+
         </div>
+
       </div>
     </Layout>
   )
