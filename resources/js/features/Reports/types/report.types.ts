@@ -1,8 +1,8 @@
 export interface ReportStats {
     totalRevenue: number;
     totalExpenses: number;
-    profitMargin: number;
-    profit: number;
+    netCashFlowMargin: number;
+    netCashFlow: number;
     sales: number;
 }
 

@@ -60,20 +60,20 @@ export default function ReportsIndex({ stats, chartData, categoryIncome, custome
                         value={formatCurrency(stats.sales)}
                     />
                     <StatCard
-                        label="Gastos"
+                        label="Egresos"
                         value={formatCurrency(stats.totalExpenses)}
                     />
                     <StatCard
-                        label="Cobros recibidos"
+                        label="Ingresos"
                         value={formatCurrency(stats.totalRevenue)}
                     />
                     <StatCard
-                        label="Ganancia estimada"
-                        value={formatCurrency(stats.profit)}
+                        label="Flujo neto"
+                        value={formatCurrency(stats.netCashFlow)}
                     />
                     <StatCard
-                        label="Margen de ganancia"
-                        value={(stats.profitMargin).toFixed(2) + '%'}
+                        label="Margen de flujo neto"
+                        value={(stats.netCashFlowMargin).toFixed(2) + '%'}
                     />
                 </div>
 

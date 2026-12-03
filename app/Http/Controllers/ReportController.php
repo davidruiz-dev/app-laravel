@@ -18,7 +18,7 @@ class ReportController extends Controller
     {
         $validated = $request->validate([
             'startDate' => ['nullable', 'date_format:Y-m-d'],
-            'endDate' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:startDate', ],
+            'endDate' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:startDate',],
             'year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
         ]);
 
@@ -44,10 +44,10 @@ class ReportController extends Controller
             ->whereBetween('expense_date', [$startDate, $endDate])
             ->sum('amount');
 
-        $profit = $sales - $totalExpenses;
+        $netCashFlow  = $totalRevenue  - $totalExpenses;
 
-        $profitMargin = $sales > 0
-            ? ($profit / $sales) * 100
+        $netCashFlowMargin  = $totalRevenue  > 0
+            ? ($netCashFlow  / $totalRevenue ) * 100
             : 0;
 
         $selectedYear = $validated['year'] ?? now()->year;
@@ -92,25 +92,25 @@ class ReportController extends Controller
 
         // Ingresos por categoría
         // Ingresos por categoría
-$categoryIncome = DB::table('order_items')
-    ->join('product_variants', 'product_variants.id', '=', 'order_items.variant_id')
-    ->join('products', 'products.id', '=', 'product_variants.product_id')
-    ->join('categories', 'categories.id', '=', 'products.category_id')
-    ->join('orders', 'orders.id', '=', 'order_items.order_id')
-    ->selectRaw('
+        $categoryIncome = DB::table('order_items')
+            ->join('product_variants', 'product_variants.id', '=', 'order_items.variant_id')
+            ->join('products', 'products.id', '=', 'product_variants.product_id')
+            ->join('categories', 'categories.id', '=', 'products.category_id')
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->selectRaw('
         categories.id,
         categories.name as category,
         SUM(order_items.quantity * order_items.unit_price) as total
     ')
-    ->whereBetween('orders.created_at', [$startDate, $endDate])
-    ->where('orders.status', '!=', 'cancelled')
-    ->groupBy('categories.id', 'categories.name')
-    ->orderByDesc('total')
-    ->get()
-    ->map(fn($item) => [
-        'category' => $item->category,
-        'total' => (float) $item->total,
-    ]);
+            ->whereBetween('orders.created_at', [$startDate, $endDate])
+            ->where('orders.status', '!=', 'cancelled')
+            ->groupBy('categories.id', 'categories.name')
+            ->orderByDesc('total')
+            ->get()
+            ->map(fn($item) => [
+                'category' => $item->category,
+                'total' => (float) $item->total,
+            ]);
 
         // Clientes nuevos
         $newCustomers = Customer::query()
@@ -141,8 +141,8 @@ $categoryIncome = DB::table('order_items')
                 'sales' => (float) $sales,
                 'totalRevenue' => (float) $totalRevenue,
                 'totalExpenses' => (float) $totalExpenses,
-                'profit' => (float) $profit,
-                'profitMargin' => (float) $profitMargin,
+                'netCashFlow' => (float) $netCashFlow,
+                'netCashFlowMargin' => (float) $netCashFlowMargin,
             ],
             'chartData' => $chartData,
             'categoryIncome' => $categoryIncome,
