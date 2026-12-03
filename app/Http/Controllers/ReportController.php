@@ -47,7 +47,7 @@ class ReportController extends Controller
         $netCashFlow  = $totalRevenue  - $totalExpenses;
 
         $netCashFlowMargin  = $totalRevenue  > 0
-            ? ($netCashFlow  / $totalRevenue ) * 100
+            ? ($netCashFlow  / $totalRevenue) * 100
             : 0;
 
         $selectedYear = $validated['year'] ?? now()->year;
@@ -90,8 +90,8 @@ class ReportController extends Controller
             ];
         })->values();
 
-        // Ingresos por categoría
-        // Ingresos por categoría
+
+        // categoría con más ventas
         $categoryIncome = DB::table('order_items')
             ->join('product_variants', 'product_variants.id', '=', 'order_items.variant_id')
             ->join('products', 'products.id', '=', 'product_variants.product_id')
@@ -106,6 +106,7 @@ class ReportController extends Controller
             ->where('orders.status', '!=', 'cancelled')
             ->groupBy('categories.id', 'categories.name')
             ->orderByDesc('total')
+            ->limit(5)
             ->get()
             ->map(fn($item) => [
                 'category' => $item->category,
